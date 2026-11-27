@@ -738,6 +738,7 @@
   <!-- 印刷用マウント領域 -->
   <div id="printMount"></div>
 
+  <script src="img/character-offsets.js"></script>
   <script src="img/manifest.js?v=20261105-layout"></script>
   <script>
     // =========================================================================
@@ -1384,7 +1385,7 @@
     }
 
     // 文字ごとの左右の微調整（mm）。「お正月」の「月」を少し左へ。
-    const MAIN_CHAR_OFFSETS_MM = { "お正月": [0, 0, -2] };
+    const MAIN_CHAR_OFFSETS_MM = window.CHARACTER_OFFSETS_MM || {};
 
     function drawGenImageMm(ctx, e, cxMm, topMm, bodyHMm, tint, scale) {
       const img = e.img;
@@ -1403,10 +1404,11 @@
       } else {
         const glyphs = layoutGenCharacters(e.text, segs, maxW, bodyH, scale || 1);
         glyphs.forEach(({ seg: [y0, y1, x0, x1], x, y, w, h }, i) => {
-          const offsetX = (MAIN_CHAR_OFFSETS_MM[e.text]?.[i] || 0) * PX_PER_MM * (scale || 1);
+          const [dx, dy] = MAIN_CHAR_OFFSETS_MM[e.text]?.[i] || [0, 0];
+          const unit = PX_PER_MM * (scale || 1);
           // 字の外接枠だけを使い、枠の外にある微小な墨を中心合わせに含めない。
           target.drawImage(img, x0, y0, x1 - x0, y1 - y0,
-            cxMm * PX_PER_MM + x + offsetX, topMm * PX_PER_MM + y, w, h);
+            cxMm * PX_PER_MM + x + dx * unit, topMm * PX_PER_MM + y + dy * unit, w, h);
         });
       }
       if (tint) {
