@@ -738,7 +738,7 @@
   <!-- 印刷用マウント領域 -->
   <div id="printMount"></div>
 
-  <script src="img/character-offsets.js"></script>
+  <script src="img/character-offsets.js?v=20261127-layout"></script>
   <script src="img/manifest.js?v=20261105-layout"></script>
   <script>
     // =========================================================================
@@ -1388,6 +1388,12 @@
     const MAIN_CHAR_OFFSETS_MM = window.CHARACTER_OFFSETS_MM || {};
 
     function drawGenImageMm(ctx, e, cxMm, topMm, bodyHMm, tint, scale) {
+      const settings = MAIN_CHAR_OFFSETS_MM[e.text];
+      const characters = Array.isArray(settings) ? settings : settings?.characters;
+      const [wholeX, wholeY, wholeSize] = settings?.whole || [0, 0, 100];
+      cxMm += wholeX;
+      topMm += wholeY;
+      scale = (scale || 1) * wholeSize / 100;
       const img = e.img;
       const maxW = 142 * PX_PER_MM, bodyH = bodyHMm * PX_PER_MM;
       const segs = e.segs; // 1文字ごとの縦の範囲。なければ画像全体を1かたまりで置く
@@ -1404,11 +1410,13 @@
       } else {
         const glyphs = layoutGenCharacters(e.text, segs, maxW, bodyH, scale || 1);
         glyphs.forEach(({ seg: [y0, y1, x0, x1], x, y, w, h }, i) => {
-          const [dx, dy] = MAIN_CHAR_OFFSETS_MM[e.text]?.[i] || [0, 0];
+          const [dx, dy, size = 100] = characters?.[i] || [0, 0];
+          const scaledW = w * size / 100, scaledH = h * size / 100;
           const unit = PX_PER_MM * (scale || 1);
           // 字の外接枠だけを使い、枠の外にある微小な墨を中心合わせに含めない。
           target.drawImage(img, x0, y0, x1 - x0, y1 - y0,
-            cxMm * PX_PER_MM + x + dx * unit, topMm * PX_PER_MM + y + dy * unit, w, h);
+            cxMm * PX_PER_MM + x + dx * unit + (w - scaledW) / 2,
+            topMm * PX_PER_MM + y + dy * unit + (h - scaledH) / 2, scaledW, scaledH);
         });
       }
       if (tint) {
