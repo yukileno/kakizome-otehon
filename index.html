@@ -54,13 +54,13 @@
       gap: 12px;
     }
 
-    .app-version { font-size: 0.65em; font-weight: 600; white-space: nowrap; }
-
     .app-title h1 {
       margin: 0;
       font-size: 1.35rem;
       letter-spacing: 0.04em;
     }
+
+    .app-version { font-size: 0.65em; font-weight: 600; white-space: nowrap; }
 
     .badge-size {
       background: rgba(255, 255, 255, 0.2);
@@ -369,6 +369,60 @@
       font-size: 0.85rem;
     }
 
+    .char-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .char-pick button {
+      width: 52px; height: 52px; font-size: 1.5rem; font-weight: bold; cursor: pointer;
+      border: 2px solid #fcd34d; border-radius: 10px; background: #fff; color: #1f2937;
+      font-family: "Klee One", "UD デジタル 教科書体 N-R", serif; position: relative;
+    }
+    .char-pick button.active { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    .char-pick button.edited::after { content: "✎"; position: absolute; right: 3px; top: 0; font-size: 0.7rem; color: #b45309; }
+    .char-pick button.active.edited::after { color: #fde047; }
+    .adj-title { margin-top: 10px; font-weight: bold; font-size: 0.95rem; color: #92400e; }
+    .adj-title small { font-weight: normal; color: #6b7280; }
+    .adj-pad { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; margin-top: 10px; }
+    .adj-pair { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #fcd34d; border-radius: 8px; padding: 6px 8px; }
+    .adj-pair > span { font-size: 0.82rem; font-weight: bold; min-width: 3.2em; color: #92400e; }
+    .adj-pair button, .adj-tools button {
+      font: inherit; font-size: 0.9rem; font-weight: bold; padding: 8px 6px; flex: 1; cursor: pointer; white-space: nowrap;
+      border: 1px solid #d1d5db; border-radius: 8px; background: #fff;
+    }
+    .adj-pair button:hover, .adj-tools button:hover { background: #fef3c7; border-color: #f59e0b; }
+    .adj-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .adj-tools button { flex: 0 1 auto; }
+    .adj-info { margin-top: 10px; font-size: 0.85rem; color: #374151; }
+    .adj-note { margin-left: 8px; color: #047857; font-weight: bold; }
+    .word-btn { position: relative; }
+    .word-btn.custom { background: #e0f2fe; border-color: #7dd3fc; }
+    .word-btn.custom:hover { background: #bae6fd; border-color: var(--primary); }
+    .word-btn.custom.active { background: var(--primary-light); border-color: var(--primary); }
+    .word-badge { position: absolute; left: 6px; top: 3px; font: bold 0.62rem/1 sans-serif; color: #0369a1; }
+    .word-del { display: none; position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; align-items: center; justify-content: center;
+      border-radius: 50%; background: #dc2626; color: #fff; font: bold 16px/1 sans-serif; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.35); }
+    .word-btn:hover .word-del { display: flex; }
+    .word-del:hover { background: #991b1b; }
+    @media (hover: none) { .word-del { display: flex; } }
+    .word-btn .adj-mark { font-size: 0.7rem; font-weight: normal; color: #b45309; font-family: sans-serif; }
+
+    .kid-only { display: none; }
+    body.kid .kid-only { display: block; }
+    body.kid .teacher-only { display: none !important; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 12px; }
+    .modal[hidden] { display: none; }
+    .modal-box { background: #fff; border-radius: 14px; width: min(760px, 100%); max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,0.4); }
+    .modal-box h3 { margin: 0; padding: 16px 20px 6px; font-size: 1.15rem; }
+    .modal-body { padding: 6px 20px; overflow-y: auto; flex: 1; }
+    .modal-foot { padding: 12px 20px 16px; border-top: 1px solid #e5e7eb; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .dist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+    .dist-opt { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border: 2px solid #e5e7eb; border-radius: 10px; cursor: pointer; font-family: "Klee One", serif; font-weight: bold; font-size: 1.1rem; user-select: none; }
+    .dist-opt:has(input:checked) { border-color: #1d4ed8; background: #eff6ff; }
+    .dist-opt input { width: 20px; height: 20px; accent-color: #1d4ed8; }
+    .dist-opt.off { opacity: 0.45; cursor: not-allowed; }
+    .dist-opt .adj-mark { font-size: 0.7rem; font-weight: normal; color: #b45309; font-family: sans-serif; }
+    .dist-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; min-height: 40px; }
+    .dist-chip { display: inline-flex; align-items: center; gap: 6px; background: #eff6ff; border: 1px solid #93c5fd; border-radius: 999px; padding: 5px 6px 5px 14px; font-weight: bold; font-family: "Klee One", serif; }
+    .dist-chip button { border: 0; background: #dbeafe; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-weight: bold; }
+
     /* 印刷ボタン群 */
     .print-actions {
       display: grid;
@@ -568,7 +622,7 @@
     <div class="app-title">
       <span style="font-size: 1.7rem;">🖌️</span>
       <div>
-        <h1>書き初めお手本メーカー <small class="app-version">v2026.12.01</small></h1>
+        <h1>書き初めお手本メーカー <small class="app-version">v2026.12.16</small></h1>
       </div>
       <span class="badge-size">八つ切り（17.5cm × 68cm）実寸対応</span>
     </div>
@@ -587,18 +641,18 @@
 
         <label style="font-size:0.88rem; font-weight:bold; color:#374151; display:block; margin-bottom:6px;">学年をえらぶ</label>
         <div class="grade-grid" id="gradeGrid">
-          <button type="button" class="grade-btn" data-grade="一年">一年</button>
+          <button type="button" class="grade-btn active" data-grade="一年">一年</button>
           <button type="button" class="grade-btn" data-grade="二年">二年</button>
           <button type="button" class="grade-btn" data-grade="三年">三年</button>
           <button type="button" class="grade-btn" data-grade="四年">四年</button>
-          <button type="button" class="grade-btn active" data-grade="五年">五年</button>
+          <button type="button" class="grade-btn" data-grade="五年">五年</button>
           <button type="button" class="grade-btn" data-grade="六年">六年</button>
         </div>
 
         <div class="input-row">
           <div class="form-group">
             <label for="gradeInput">学年・組の表示（自由にかえられます）</label>
-            <input type="text" id="gradeInput" class="form-input" value="五年" placeholder="例：五年 / 五年一組">
+            <input type="text" id="gradeInput" class="form-input" value="一年" placeholder="例：五年 / 五年一組">
           </div>
           <div class="form-group">
             <label for="nameInput">名前（苗字と名前の間にスペースを入れるときれいです）</label>
@@ -637,7 +691,9 @@
           <h2 class="step-title">書く文字（課題）をえらぼう</h2>
         </div>
 
-        <div class="category-tabs" id="categoryTabs">
+        <p class="kid-only" style="margin:0 0 10px;font-size:0.92rem;color:#374151;">先生が用意した課題から、書く文字をえらびます。</p>
+
+        <div class="category-tabs teacher-only" id="categoryTabs">
           <!-- JSで動的生成 -->
         </div>
 
@@ -645,20 +701,55 @@
           <!-- JSで動的生成 -->
         </div>
 
-        <input type="hidden" id="mainTextInput" value="新しい風">
+        <div class="teacher-only" style="margin:10px 0;padding:10px;border:2px dashed #f59e0b;border-radius:8px;background:#fffbeb">
+          <label for="freeTextInput" style="font-weight:bold">自由入力（ひらがな・カタカナと、登録済みの漢字<span id="freeTextKanjiCount"></span>）</label><br>
+          <input type="text" id="freeTextInput" maxlength="6" placeholder="例：おしょうがつ" style="font-size:20px;padding:6px;width:180px">
+          <span id="freeTextNote" style="margin-left:8px;color:#b45309"></span>
+          <button type="button" id="freeAddBtn" class="btn-mode" style="color:#92400e;border-color:#f59e0b;background:#fff;margin-left:8px;" disabled>＋ <span id="freeAddGrade">五年</span>の課題の一覧に入れる</button>
+          <div id="freeAddNote" class="adj-note" style="margin:6px 0 0;"></div>
+        </div>
+        <input type="hidden" id="mainTextInput" value="お日さま">
+
+        <!-- 字ごとの位置・大きさの調整（課題ごとにこのブラウザへ自動保存） -->
+        <details class="char-adjust teacher-only" id="charAdjust" open>
+          <summary>✎ この課題の調整（いまの課題だけ・自動で保存）</summary>
+          <div class="adj-title">① 全体の調整 <small>（課題のぜんぶの字がいっしょに変わります）</small></div>
+          <div class="options-grid" style="margin-top:6px">
+            <div class="option-box">
+              <label for="genScaleRange">全体の大きさ：<span id="genScaleVal">100%</span></label>
+              <input type="range" id="genScaleRange" min="0.8" max="1.2" step="0.01" value="1">
+            </div>
+            <div class="option-box">
+              <label for="genOffsetXRange">全体の左右の位置：<span id="genOffsetXVal">0mm</span></label>
+              <input type="range" id="genOffsetXRange" min="-20" max="20" step="1" value="0">
+            </div>
+          </div>
+          <div class="adj-title" style="margin-top:14px">② 字ごとの調整 <small>（えらんだ1字だけが変わります）</small></div>
+          <div class="char-pick" id="charPick"></div>
+          <div class="adj-pad">
+            <div class="adj-pair"><span>左右</span>
+              <button type="button" data-adj="dx" data-d="-1">◀ 左へ</button>
+              <button type="button" data-adj="dx" data-d="1">右へ ▶</button></div>
+            <div class="adj-pair"><span>上下</span>
+              <button type="button" data-adj="dy" data-d="-1">▲ 上へ</button>
+              <button type="button" data-adj="dy" data-d="1">▼ 下へ</button></div>
+            <div class="adj-pair"><span>この字の大きさ</span>
+              <button type="button" data-adj="s" data-d="-1">－ 小さく</button>
+              <button type="button" data-adj="s" data-d="1">＋ 大きく</button></div>
+          </div>
+          <div class="adj-info" id="adjInfo"></div>
+          <div class="adj-tools">
+            <button type="button" id="adjResetChar">この字をもどす</button>
+            <button type="button" id="adjResetAll">この課題の調整（全体・字ごと）をぜんぶもどす</button>
+            <button type="button" id="adjExport">⬇ 調整を書き出す</button>
+            <button type="button" id="adjImport">⬆ 調整を読み込む</button>
+            <input type="file" id="adjFile" accept=".json,application/json" hidden>
+            <span class="adj-note" id="adjNote"></span>
+          </div>
+        </details>
 
         <!-- お手本スタイル調整 -->
-        <div class="options-grid">
-          <div class="option-box">
-            <label for="genScaleRange">字の大きさ：<span id="genScaleVal">100%</span></label>
-            <input type="range" id="genScaleRange" min="0.8" max="1.2" step="0.01" value="1">
-          </div>
-
-          <div class="option-box">
-            <label for="genOffsetXRange">字の左右の位置：<span id="genOffsetXVal">0mm</span></label>
-            <input type="range" id="genOffsetXRange" min="-20" max="20" step="1" value="0">
-          </div>
-
+        <div class="options-grid teacher-only">
           <div class="option-box">
             <label for="styleSelect">お手本の種類</label>
             <select id="styleSelect">
@@ -668,7 +759,7 @@
           </div>
         </div>
 
-        <div class="checkbox-row">
+        <div class="checkbox-row teacher-only">
           <label class="checkbox-label">
             <input type="checkbox" id="showCenterLine" checked>
             中心線・マス目ガイド線を表示する
@@ -710,6 +801,22 @@
         </div>
       </section>
 
+      <!-- ステップ4（先生用）：子どもに配る HTML を作る -->
+      <section class="step-card teacher-only">
+        <div class="step-header">
+          <span class="step-num">4</span>
+          <h2 class="step-title">子どもに配る HTML を作ろう（先生用）</h2>
+        </div>
+        <p style="margin:0 0 6px;font-size:0.9rem;color:#374151;">
+          上の画面で課題の調整をどんどん足しておき、ここを押すと、配る課題を選ぶ画面が開きます。チェックした課題だけが入った HTML 1ファイルができます。
+        </p>
+        <p style="margin:0 0 10px;font-size:0.82rem;color:#6b7280;">課題ごとの調整（字ごと・全体の大きさ・左右の位置）はそのまま配られます。お手本の種類とガイド線は、いまの画面の設定がすべての課題に使われます。</p>
+        <div class="adj-tools">
+          <button type="button" id="distOpen" style="background:#b91c1c;color:#fff;border-color:#b91c1c;">📤 子ども向け HTML を作る（課題をえらぶ）</button>
+          <span class="adj-note" id="distNote"></span>
+        </div>
+      </section>
+
     </div>
 
     <!-- 右カラム：リアルタイムプレビュー -->
@@ -737,11 +844,33 @@
     </aside>
   </div>
 
+  <!-- 配る課題をえらぶ画面（先生用） -->
+  <div class="modal teacher-only" id="distModal" hidden>
+    <div class="modal-box">
+      <h3>配る課題をえらぼう</h3>
+      <div class="modal-body">
+        <div class="category-tabs" id="distTabs"></div>
+        <div class="adj-tools" style="margin-top:0">
+          <button type="button" id="distAllTab">この学年をぜんぶチェック</button>
+          <button type="button" id="distNoneTab">この学年のチェックをはずす</button>
+          <button type="button" id="distNoneAll">ぜんぶはずす</button>
+        </div>
+        <div class="dist-grid" id="distChoices"></div>
+      </div>
+      <div class="modal-foot">
+        <strong id="distCount"></strong>
+        <span style="flex:1"></span>
+        <button type="button" class="btn-mode" id="distCancel" style="color:#374151;border-color:#d1d5db;background:#f3f4f6;">やめる</button>
+        <button type="button" class="btn-mode" id="distGo" style="color:#fff;background:#b91c1c;border-color:#b91c1c;">⬇ この課題で HTML を出力する</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 印刷用マウント領域 -->
   <div id="printMount"></div>
 
-  <script src="img/character-offsets.js?v=20261127-layout"></script>
   <script src="img/manifest.js?v=20261105-layout"></script>
+  <script src="glyphs/glyphs.js?h=da3b2806"></script>
   <script>
     // =========================================================================
     // 1. 学年別・定番の書き初め課題プリセットデータ
@@ -768,6 +897,7 @@
         { word: "希望の朝" }
       ],
       "五年": [
+        { word: "光る大地" },
         { word: "新しい風" },
         { word: "希望の朝" },
         { word: "春の富士" },
@@ -944,6 +1074,9 @@
   ],
   "五年": [
     {
+      "word": "光る大地"
+    },
+    {
       "word": "春の子馬"
     },
     {
@@ -1041,8 +1174,36 @@
       });
     });
 
+    // 自由入力から一覧に足した課題（このブラウザに保存）：{ "五年": ["春の風", ...] }
+    const CUSTOM_KEY = "kakizome2.custom.v1";
+    let customWords = {};
+    function loadCustomWords() {
+      try {
+        const o = JSON.parse(localStorage.getItem(CUSTOM_KEY) || "{}");
+        customWords = {};
+        Object.entries(o || {}).forEach(([g, arr]) => {
+          if (!PRESET_WORDS[g] || !Array.isArray(arr)) return;
+          customWords[g] = arr.filter(w => typeof w === "string" && w);
+          customWords[g].forEach(w => { if (!PRESET_WORDS[g].some(i => i.word === w)) PRESET_WORDS[g].push({ word: w, custom: true }); });
+        });
+      } catch (e) { customWords = {}; }
+    }
+    function saveCustomWords() { try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(customWords)); } catch (e) {} }
+    function addCustomWord(grade, word) {
+      if (PRESET_WORDS[grade].some(i => i.word === word)) return false;
+      PRESET_WORDS[grade].push({ word, custom: true });
+      (customWords[grade] = customWords[grade] || []).push(word);
+      saveCustomWords();
+      return true;
+    }
+    function removeCustomWord(grade, word) {
+      PRESET_WORDS[grade] = PRESET_WORDS[grade].filter(i => !(i.custom && i.word === word));
+      customWords[grade] = (customWords[grade] || []).filter(w => w !== word);
+      saveCustomWords();
+    }
+
     // 状態管理
-    let currentCategory = "五年";
+    let currentCategory = "一年";
 
     // 名前・学年の字だけは、フォントで描く（本字は筆書き画像）
     const NAME_FONT = '"Klee One", "HG正楷書体-PRO", "UD デジタル 教科書体 N-R", "游教科書体", serif';
@@ -1058,10 +1219,19 @@
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
       loadGradeFromUrl();
-      setupUpdateCheck();
-      renderCategoryTabs();
+      if (window.KID_DATA) {
+        initKidMode();
+      } else {
+        loadCustomWords();
+        restoreLastState();
+        setupUpdateCheck();
+        bindAdjustPanel();
+        bindDistribute();
+        renderCategoryTabs();
+      }
       renderWordButtons();
       bindEvents();
+      if (!window.KID_DATA) bindFreeText();
 
       // Webフォント読み込み完了後に再描画
       if (document.fonts && document.fonts.ready) {
@@ -1071,6 +1241,31 @@
       }
       renderPreview();
     });
+
+    // 前回の続きから始める（初めて開いたときは、一年の「お日さま」）
+    const LAST_KEY = "kakizome2.last.v1";
+    function restoreLastState() {
+      try {
+        const o = JSON.parse(localStorage.getItem(LAST_KEY) || "null");
+        if (!o) return;
+        if (PRESET_WORDS[o.cat]) currentCategory = o.cat;
+        if (typeof o.word === "string" && o.word && glyphsAvailable(o.word)) document.getElementById("mainTextInput").value = o.word;
+        if (typeof o.grade === "string") {
+          document.getElementById("gradeInput").value = o.grade;
+          document.querySelectorAll(".grade-btn").forEach(b => b.classList.toggle("active", b.dataset.grade === o.grade));
+        }
+      } catch (e) { /* 保存できない・壊れているときは、初期の表示のまま */ }
+    }
+    function saveLastState() {
+      if (window.KID_DATA) return;
+      try {
+        localStorage.setItem(LAST_KEY, JSON.stringify({
+          cat: currentCategory,
+          word: document.getElementById("mainTextInput").value.trim(),
+          grade: document.getElementById("gradeInput").value.trim()
+        }));
+      } catch (e) {}
+    }
 
     function loadGradeFromUrl() {
       const urlGrade = new URLSearchParams(window.location.search).get("grade");
@@ -1090,6 +1285,7 @@
         genScaleRange: "1", genOffsetXRange: "0", styleSelect: "solid"
       };
       Object.entries(defaults).forEach(([id, v]) => { document.getElementById(id).value = v; });
+      saveGlobalsFromSliders();
       document.getElementById("showCenterLine").checked = true;
       document.getElementById("showFoldMarks").checked = true;
       renderPreview();
@@ -1128,6 +1324,37 @@
     // =========================================================================
     // 3. 課題タブ＆ボタン描画
     // =========================================================================
+    function bindFreeText() {
+      const input = document.getElementById("freeTextInput");
+      const note = document.getElementById("freeTextNote");
+      const nk = Object.keys(window.GLYPHS || {}).filter(c => /\p{Script=Han}/u.test(c)).length;
+      document.getElementById("freeTextKanjiCount").textContent = nk + "字";
+      const addBtn = document.getElementById("freeAddBtn");
+      const addNote = document.getElementById("freeAddNote");
+      addBtn.addEventListener("click", () => {
+        const t = input.value.trim();
+        if (!t || !glyphsAvailable(t)) return;
+        const g = currentCategory;
+        addNote.textContent = addCustomWord(g, t) ? `✓ 「${t}」を${g}の課題の一覧に入れました` : `「${t}」は${g}の一覧にすでにあります`;
+        renderWordButtons();
+        clearTimeout(addNote.timer);
+        addNote.timer = setTimeout(() => { addNote.textContent = ""; }, 5000);
+      });
+      input.addEventListener("input", () => {
+        const t = input.value.trim();
+        addBtn.disabled = true;
+        if (!t) { note.textContent = ""; return; }
+        const missing = Array.from(t).filter(c => !(window.GLYPHS && window.GLYPHS[c]));
+        if (missing.length) { note.textContent = "未収録：" + missing.join(" "); return; }
+        note.textContent = "OK";
+        addBtn.disabled = false;
+        document.getElementById("freeAddGrade").textContent = currentCategory;
+        document.getElementById("mainTextInput").value = t;
+        highlightActiveWordButton();
+        renderPreview();
+      });
+    }
+
     function renderCategoryTabs() {
       const container = document.getElementById("categoryTabs");
       const categories = ["一年", "二年", "三年", "四年", "五年", "六年"];
@@ -1150,19 +1377,30 @@
     function renderWordButtons() {
       const grid = document.getElementById("wordGrid");
       grid.innerHTML = "";
+      const ag = document.getElementById("freeAddGrade");
+      if (ag) ag.textContent = currentCategory;
 
-      const list = PRESET_WORDS[currentCategory] || PRESET_WORDS["五年"];
+      const list = window.KID_DATA ? window.KID_DATA.items.map(i => ({ word: i.text })) : (PRESET_WORDS[currentCategory] || PRESET_WORDS["五年"]);
 
       const currentWord = document.getElementById("mainTextInput").value.trim();
 
       list.forEach(item => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "word-btn" + (item.word === currentWord ? " active" : "");
-        const hasImage = Boolean(window.GEN_IMAGES && window.GEN_IMAGES[item.word]);
+        btn.className = "word-btn" + (item.custom && !window.KID_DATA ? " custom" : "") + (item.word === currentWord ? " active" : "");
+        const hasImage = hasGenImage(item.word);
         btn.disabled = !hasImage;
         btn.title = hasImage ? item.word : "筆文字画像を準備中です";
-        btn.innerHTML = `<span>${escapeHtml(item.word)}</span>`;
+        btn.innerHTML = `<span>${escapeHtml(item.word)}</span>` + (charAdjStore[item.word] ? '<span class="adj-mark">✎調整ずみ</span>' : "");
+        if (item.custom && !window.KID_DATA) {
+          const badge = document.createElement("span");
+          badge.className = "word-badge"; badge.textContent = "自作";
+          btn.appendChild(badge);
+          const del = document.createElement("span");
+          del.className = "word-del"; del.textContent = "×"; del.title = "この課題を一覧から消す";
+          del.onclick = ev => { ev.stopPropagation(); removeCustomWord(currentCategory, item.word); renderWordButtons(); };
+          btn.appendChild(del);
+        }
         btn.onclick = () => {
           document.getElementById("mainTextInput").value = item.word;
           highlightActiveWordButton();
@@ -1189,10 +1427,17 @@
 
     function renderPreview() {
       const canvas = document.getElementById("previewCanvas");
+      if (!window.KID_DATA && document.getElementById("mainTextInput").value.trim() !== adjPanelText) {
+        selChar = 0;
+        syncGlobalSliders(); // 課題が変わったので、全体の調整もその課題の保存値にする
+        buildAdjustPanel(); // 字の選択ボタンを作りなおす
+      }
       const config = getCurrentConfig();
+      saveLastState();
       drawOtehonToCanvas(canvas, config, true);
+      if (!window.KID_DATA) updateAdjInfo();
       const note = document.getElementById("genImageNote");
-      if (note) note.textContent = (window.GEN_IMAGES && window.GEN_IMAGES[config.mainText]) ? "" : "この課題の筆文字画像は準備中です";
+      if (note) note.textContent = hasGenImage(config.mainText) ? "" : "この課題の筆文字画像は準備中です";
       document.getElementById("genScaleVal").textContent = Math.round(config.genScale * 100) + "%";
       document.getElementById("genOffsetXVal").textContent = (config.genOffsetXMm > 0 ? "+" : "") + config.genOffsetXMm + "mm";
       ensureFontsLoaded(config);
@@ -1209,8 +1454,12 @@
     }
 
     function getCurrentConfig() {
+      const mainText = document.getElementById("mainTextInput").value.trim() || "新しい風";
+      const kid = window.KID_DATA ? (window.KID_DATA.items.find(i => i.text === mainText) || window.KID_DATA.items[0]) : null;
       return {
-        mainText: document.getElementById("mainTextInput").value.trim() || "新しい風",
+        mainText,
+        charAdj: kid ? kid.adj : getAdj(mainText),
+        selChar: kid ? -1 : selChar,
         gradeText: document.getElementById("gradeInput").value.trim(),
         nameText: document.getElementById("nameInput").value.trim(),
         gradeOffsetYMm: parseFloat(document.getElementById("gradeOffsetYRange")?.value) || 0,
@@ -1218,11 +1467,11 @@
         nameOffsetYMm: parseFloat(document.getElementById("nameOffsetYRange")?.value) || 0,
         nameStepRatio: parseFloat(document.getElementById("nameStepRange")?.value) || 1.0,
         nameScale: parseFloat(document.getElementById("nameScaleRange")?.value) || 1.35,
-        genScale: parseFloat(document.getElementById("genScaleRange").value) || 1,
-        genOffsetXMm: parseFloat(document.getElementById("genOffsetXRange").value) || 0,
-        styleMode: document.getElementById("styleSelect").value, // solid | gray
-        showCenterLine: document.getElementById("showCenterLine").checked,
-        showFoldMarks: document.getElementById("showFoldMarks").checked
+        genScale: kid ? kid.genScale : (parseFloat(document.getElementById("genScaleRange").value) || 1),
+        genOffsetXMm: kid ? kid.genOffsetXMm : (parseFloat(document.getElementById("genOffsetXRange").value) || 0),
+        styleMode: kid ? kid.styleMode : document.getElementById("styleSelect").value, // solid | gray
+        showCenterLine: kid ? kid.showCenterLine : document.getElementById("showCenterLine").checked,
+        showFoldMarks: kid ? kid.showFoldMarks : document.getElementById("showFoldMarks").checked
       };
     }
 
@@ -1290,7 +1539,8 @@
       // 2. 本字（課題文字）：筆書き画像を、1文字ずつ縦いっぱいに並べる
       const genImg = getGenImage(cfg.mainText);
       if (genImg) {
-        drawGenImageMm(ctx, genImg, mainCenterXMm, topMarginMm, bodyHeightMm, cfg.styleMode === "gray", cfg.genScale);
+        drawGenImageMm(ctx, genImg, mainCenterXMm, topMarginMm, bodyHeightMm, cfg.styleMode === "gray", cfg.genScale,
+          cfg.charAdj, isScreenPreview ? cfg.selChar : -1);
       }
 
       // 上下余白の折り目マーク
@@ -1328,9 +1578,51 @@
 
     // ---- 筆書き画像（Flow生成）の読みこみと描画 ----
     const genImageCache = {};
+    function glyphsAvailable(text) {
+      const chars = Array.from(text);
+      return chars.length > 0 && Boolean(window.GLYPHS) && chars.every(c => window.GLYPHS[c]);
+    }
+    function hasGenImage(text) {
+      return Boolean(window.GEN_IMAGES && window.GEN_IMAGES[text]) || glyphsAvailable(text);
+    }
+    // 【実験】1文字ずつの画像を縦に積んで、1枚の画像＋文字ごとの範囲(segs)にする
+    function getGlyphComposite(text) {
+      const key = "glyph:" + text;
+      let e = genImageCache[key];
+      if (e) return e.ready ? e : null;
+      e = genImageCache[key] = { img: null, ready: false, segs: null, text };
+      const chars = Array.from(text);
+      Promise.all(chars.map(c => new Promise((res, rej) => {
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = rej;
+        im.src = window.GLYPHS[c].src;
+      }))).then(imgs => {
+        const gap = 40;
+        const W = Math.max(...imgs.map(i => i.naturalWidth));
+        const H = imgs.reduce((a, i) => a + i.naturalHeight, 0) + gap * (imgs.length - 1);
+        const cv = document.createElement("canvas");
+        cv.width = W; cv.height = H;
+        const g = cv.getContext("2d");
+        let y = 0;
+        const segs = imgs.map(im => {
+          const x = Math.round((W - im.naturalWidth) / 2);
+          g.drawImage(im, x, y);
+          // マスの上下の余白を少し詰める（墨はマスの縦の約92%以内に収まっている）
+          const inset = Math.round(im.naturalHeight * 0.025);
+          const seg = [y + inset, y + im.naturalHeight - inset, x, x + im.naturalWidth];
+          y += im.naturalHeight + gap;
+          return seg;
+        });
+        segs.fill = 1.0; // マス同士が接するところまで使う（通常の画像は0.96）
+        e.img = cv; e.segs = segs; e.ready = true;
+        renderPreview();
+      });
+      return null;
+    }
     function getGenImage(text) {
       const info = window.GEN_IMAGES && window.GEN_IMAGES[text];
-      if (!info) return null;
+      if (!info) return glyphsAvailable(text) ? getGlyphComposite(text) : null;
       let e = genImageCache[info.src];
       if (!e) {
         e = genImageCache[info.src] = { img: new Image(), ready: false, segs: info.segs, text };
@@ -1340,61 +1632,41 @@
       return e.ready ? e : null;
     }
 
-    // 小書き仮名は直前の文字とひとまとまりにし、右下に添える。
+    // 【実験】小書き仮名（ょ・っ など）にも自分の場所を割り当てる（書写の教科書と同じ考え方）。
+    // 場所の高さと字の大きさは普通の字の SMALL_RATIO 倍にし、中心線より少し右に寄せる。
+    const SMALL_RATIO = 0.6, SMALL_SHIFT = 0.2;
     function layoutGenCharacters(text, segs, maxW, bodyH, scale = 1) {
       const chars = Array.from(text);
-      const groups = [];
-      segs.forEach((seg, i) => {
-        const small = /^[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ]$/.test(chars[i] || "");
-        if (small && groups.length) groups[groups.length - 1].push({ seg, small: true });
-        else groups.push([{ seg, small: false }]);
+      const SMALL = /^[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ]$/;
+      const items = segs.map((seg, i) => ({ seg, small: SMALL.test(chars[i] || "") }));
+      const normals = items.filter(it => !it.small);
+      const ref = normals.length ? normals : items;
+      const refW = Math.max(...ref.map(it => it.seg[3] - it.seg[2]));
+      const refH = Math.max(...ref.map(it => it.seg[1] - it.seg[0]));
+      const totalWeight = items.reduce((a, it) => a + (it.small ? SMALL_RATIO : 1), 0);
+      const unit = bodyH / totalWeight;
+      const k = Math.min(maxW / refW, unit * (segs.fill || 0.96) / refH) * scale;
+      let y = 0;
+      return items.map(it => {
+        const f = it.small ? SMALL_RATIO : 1;
+        const slot = unit * f;
+        const [y0, y1, x0, x1] = it.seg;
+        const w = (x1 - x0) * k * f, h = (y1 - y0) * k * f;
+        const shift = it.small ? refW * k * SMALL_SHIFT : 0;
+        const box = { seg: it.seg, x: -w / 2 + shift, y: y + (slot - h) / 2, w, h };
+        y += slot;
+        return box;
       });
-      const normal = groups.map(group => group[0].seg);
-      const refW = Math.max(...normal.map(s => s[3] - s[2]));
-      const refH = Math.max(...normal.map(s => s[1] - s[0]));
-      const slotH = bodyH / groups.length;
-      const boxes = groups.map(group => {
-        const parent = group[0].seg;
-        const parentW = parent[3] - parent[2], parentH = parent[1] - parent[0];
-        let right = parentW / 2;
-        const glyphs = group.map(({ seg, small }) => {
-          const [y0, y1, x0, x1] = seg;
-          const factor = small ? Math.min(1, refW * 0.42 / (x1 - x0), refH * 0.42 / (y1 - y0)) : 1;
-          const w = (x1 - x0) * factor, h = (y1 - y0) * factor;
-          const x = small ? right + refW * 0.025 : -w / 2;
-          const y = small ? parentH / 2 - h * 0.3 : -h / 2;
-          if (small) right = x + w;
-          return { seg, x, y, w, h };
-        });
-        const top = Math.min(...glyphs.map(g => g.y));
-        const bottom = Math.max(...glyphs.map(g => g.y + g.h));
-        return { glyphs, top, bottom };
-      });
-      const halfW = Math.max(...boxes.flatMap(b => b.glyphs.map(g => Math.max(Math.abs(g.x), Math.abs(g.x + g.w)))));
-      const maxH = Math.max(...boxes.map(b => b.bottom - b.top));
-      const k = Math.min(maxW / (halfW * 2), slotH * 0.96 / maxH) * scale;
-      return boxes.flatMap((b, i) => b.glyphs.map(g => ({
-        seg: g.seg,
-        x: g.x * k,
-        y: slotH * (i + 0.5) + (g.y - (b.top + b.bottom) / 2) * k,
-        w: g.w * k,
-        h: g.h * k
-      })));
     }
 
-    // 文字ごとの左右の微調整（mm）。「お正月」の「月」を少し左へ。
-    const MAIN_CHAR_OFFSETS_MM = window.CHARACTER_OFFSETS_MM || {};
+    // 文字ごとの調整 [左右mm, 上下mm, 大きさの倍率]。最初から入っている調整（「お正月」の「月」を少し左へ）。
+    const DEFAULT_ADJ = { "お正月": [[0, 0, 1], [0, 0, 1], [-2, 0, 1]] };
 
-    function drawGenImageMm(ctx, e, cxMm, topMm, bodyHMm, tint, scale) {
-      const settings = MAIN_CHAR_OFFSETS_MM[e.text];
-      const characters = Array.isArray(settings) ? settings : settings?.characters;
-      const [wholeX, wholeY, wholeSize] = settings?.whole || [0, 0, 100];
-      cxMm += wholeX;
-      topMm += wholeY;
-      scale = (scale || 1) * wholeSize / 100;
+    function drawGenImageMm(ctx, e, cxMm, topMm, bodyHMm, tint, scale, adj, hiIdx) {
       const img = e.img;
       const maxW = 142 * PX_PER_MM, bodyH = bodyHMm * PX_PER_MM;
       const segs = e.segs; // 1文字ごとの縦の範囲。なければ画像全体を1かたまりで置く
+      const boxes = [];
       let target = ctx, t = null;
       if (tint) {
         t = document.createElement("canvas");
@@ -1408,13 +1680,14 @@
       } else {
         const glyphs = layoutGenCharacters(e.text, segs, maxW, bodyH, scale || 1);
         glyphs.forEach(({ seg: [y0, y1, x0, x1], x, y, w, h }, i) => {
-          const [dx, dy, size = 100] = characters?.[i] || [0, 0];
-          const scaledW = w * size / 100, scaledH = h * size / 100;
-          const unit = PX_PER_MM * (scale || 1);
+          const a = (adj && adj[i]) || [0, 0, 1];
+          const sc = a[2] || 1;
+          const w2 = w * sc, h2 = h * sc; // 大きさは字の中心を保ったまま変える
+          const px = cxMm * PX_PER_MM + x + (w - w2) / 2 + a[0] * PX_PER_MM * (scale || 1);
+          const py = topMm * PX_PER_MM + y + (h - h2) / 2 + a[1] * PX_PER_MM * (scale || 1);
           // 字の外接枠だけを使い、枠の外にある微小な墨を中心合わせに含めない。
-          target.drawImage(img, x0, y0, x1 - x0, y1 - y0,
-            cxMm * PX_PER_MM + x + dx * unit + (w - scaledW) / 2,
-            topMm * PX_PER_MM + y + dy * unit + (h - scaledH) / 2, scaledW, scaledH);
+          target.drawImage(img, x0, y0, x1 - x0, y1 - y0, px, py, w2, h2);
+          boxes.push([px, py, w2, h2]);
         });
       }
       if (tint) {
@@ -1422,6 +1695,16 @@
         target.fillStyle = "#9ca3af";
         target.fillRect(0, 0, t.width, t.height);
         ctx.drawImage(t, 0, 0);
+      }
+      // 画面プレビューのときだけ、いま直している字に青い枠を出す
+      if (hiIdx >= 0 && boxes[hiIdx]) {
+        const [bx, by, bw, bh] = boxes[hiIdx];
+        ctx.save();
+        ctx.strokeStyle = "rgba(29, 78, 216, 0.8)";
+        ctx.lineWidth = 5;
+        ctx.setLineDash([16, 10]);
+        ctx.strokeRect(bx - 12, by - 12, bw + 24, bh + 24);
+        ctx.restore();
       }
     }
 
@@ -1527,6 +1810,349 @@
       ctx.closePath();
       ctx.fill();
       ctx.restore();
+    }
+
+    // =========================================================================
+    // 字ごとの調整：このブラウザ（localStorage）に、課題ごとに自動保存する
+    // 形式：{ "課題の文字": [[左右mm, 上下mm, 大きさ倍率], ...字の数ぶん] }
+    // =========================================================================
+    const ADJ_KEY = "kakizome2.charAdj.v1";
+    const ADJ_LIMIT = { dx: [-40, 40], dy: [-40, 40], s: [0.5, 1.8] };
+    let charAdjStore = {};
+    let selChar = 0;
+    let adjPanelText = null;
+
+    const GLOBAL_LIMIT = { s: [0.8, 1.2], x: [-20, 20] };
+    const clampTo = (v, [lo, hi], dflt) => { v = Number(v); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt; };
+    // 1課題ぶんの保存形式：{ c: [[左右mm, 上下mm, 大きさ倍率], ...字の数ぶん], s: 全体の大きさ倍率, x: 全体の左右mm }
+    // （古い形式＝配列だけのものも読める）
+    function sanitizeAdjEntry(text, v) {
+      const n = Array.from(text).length;
+      if (!n || !v || typeof v !== "object") return null;
+      const arr = Array.isArray(v) ? v : (Array.isArray(v.c) ? v.c : []);
+      const c = [];
+      for (let i = 0; i < n; i++) {
+        const t = Array.isArray(arr[i]) ? arr[i] : [];
+        c.push([clampTo(t[0], ADJ_LIMIT.dx, 0), clampTo(t[1], ADJ_LIMIT.dy, 0), clampTo(t[2], ADJ_LIMIT.s, 1)]);
+      }
+      return { c, s: Array.isArray(v) ? 1 : clampTo(v.s, GLOBAL_LIMIT.s, 1), x: Array.isArray(v) ? 0 : clampTo(v.x, GLOBAL_LIMIT.x, 0) };
+    }
+    function sanitizeAdjStore(obj) {
+      const out = {};
+      if (obj && typeof obj === "object") {
+        Object.entries(obj).forEach(([text, v]) => {
+          const e = sanitizeAdjEntry(text, v);
+          if (e) out[text] = e;
+        });
+      }
+      return out;
+    }
+    function loadAdjStore() {
+      try { charAdjStore = sanitizeAdjStore(JSON.parse(localStorage.getItem(ADJ_KEY) || "{}")); }
+      catch (e) { charAdjStore = {}; }
+    }
+    function saveAdjStore() {
+      try { localStorage.setItem(ADJ_KEY, JSON.stringify(charAdjStore)); return true; }
+      catch (e) { return false; }
+    }
+    function getAdj(text) { return charAdjStore[text] ? charAdjStore[text].c : (DEFAULT_ADJ[text] || null); }
+    function getGlobals(text) { const e = charAdjStore[text]; return { s: e ? e.s : 1, x: e ? e.x : 0 }; }
+    function ensureEntry(text) {
+      if (!charAdjStore[text]) {
+        const base = DEFAULT_ADJ[text];
+        charAdjStore[text] = { c: Array.from(text).map((_, i) => (base && base[i]) ? base[i].slice() : [0, 0, 1]), s: 1, x: 0 };
+      }
+      return charAdjStore[text];
+    }
+    const ensureAdj = text => ensureEntry(text).c;
+    const isPlainTriple = t => t[0] === 0 && t[1] === 0 && t[2] === 1;
+    function currentText() { return document.getElementById("mainTextInput").value.trim() || "新しい風"; }
+
+    function adjNote(msg) {
+      const el = document.getElementById("adjNote");
+      el.textContent = msg;
+      clearTimeout(adjNote.timer);
+      if (msg) adjNote.timer = setTimeout(() => { el.textContent = ""; }, 4000);
+    }
+    function afterAdjChange() {
+      const ok = saveAdjStore();
+      adjNote(ok ? "✓ 保存しました" : "⚠ このブラウザには保存できません（書き出しで残してください）");
+      renderWordButtons();
+      buildAdjustPanel(true);
+      renderPreview();
+    }
+
+    function buildAdjustPanel(keepSel) {
+      const text = currentText();
+      adjPanelText = document.getElementById("mainTextInput").value.trim();
+      const chars = Array.from(text);
+      if (!keepSel || selChar >= chars.length) selChar = 0;
+      const adj = getAdj(text) || [];
+      const pick = document.getElementById("charPick");
+      pick.innerHTML = "";
+      chars.forEach((c, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = c;
+        b.className = (i === selChar ? "active" : "") + (adj[i] && !isPlainTriple(adj[i]) ? " edited" : "");
+        b.onclick = () => { selChar = i; buildAdjustPanel(true); renderPreview(); };
+        pick.appendChild(b);
+      });
+    }
+
+    function updateAdjInfo() {
+      const text = currentText();
+      const t = (getAdj(text) || [])[selChar] || [0, 0, 1];
+      const ch = Array.from(text)[selChar] || "";
+      const sgn = v => (v > 0 ? "+" : "") + v.toFixed(1);
+      document.getElementById("adjInfo").textContent =
+        `「${ch}」 左右 ${sgn(t[0])}mm ／ 上下 ${sgn(t[1])}mm ／ 大きさ ${Math.round(t[2] * 100)}%`;
+    }
+
+    function changeAdj(kind, dir) {
+      const text = currentText();
+      const arr = ensureAdj(text);
+      const t = arr[selChar];
+      if (!t) return;
+      if (kind === "dx") t[0] = Math.round((t[0] + dir) * 10) / 10;
+      if (kind === "dy") t[1] = Math.round((t[1] + dir) * 10) / 10;
+      if (kind === "s") t[2] = Math.round((t[2] + dir * 0.03) * 100) / 100;
+      t[0] = Math.min(ADJ_LIMIT.dx[1], Math.max(ADJ_LIMIT.dx[0], t[0]));
+      t[1] = Math.min(ADJ_LIMIT.dy[1], Math.max(ADJ_LIMIT.dy[0], t[1]));
+      t[2] = Math.min(ADJ_LIMIT.s[1], Math.max(ADJ_LIMIT.s[0], t[2]));
+      dropIfPlain(text);
+      afterAdjChange();
+    }
+    // すべて初期のままで、最初から入っている調整もない課題は、保存から消す
+    function dropIfPlain(text) {
+      const e = charAdjStore[text];
+      if (e && !DEFAULT_ADJ[text] && e.s === 1 && e.x === 0 && e.c.every(isPlainTriple)) delete charAdjStore[text];
+    }
+    // 全体の大きさ・左右の位置のスライダーを、いまの課題の保存値に合わせる
+    function syncGlobalSliders() {
+      const g = getGlobals(currentText());
+      document.getElementById("genScaleRange").value = g.s;
+      document.getElementById("genOffsetXRange").value = g.x;
+    }
+    // スライダーの値を、いまの課題の調整として保存する
+    function saveGlobalsFromSliders() {
+      if (window.KID_DATA) return;
+      const text = currentText();
+      const e = ensureEntry(text);
+      e.s = clampTo(document.getElementById("genScaleRange").value, GLOBAL_LIMIT.s, 1);
+      e.x = clampTo(document.getElementById("genOffsetXRange").value, GLOBAL_LIMIT.x, 0);
+      dropIfPlain(text);
+      const ok = saveAdjStore();
+      adjNote(ok ? "✓ 保存しました" : "⚠ このブラウザには保存できません（書き出しで残してください）");
+      renderWordButtons();
+    }
+
+    function bindAdjustPanel() {
+      loadAdjStore();
+      document.querySelectorAll("#charAdjust [data-adj]").forEach(b => {
+        b.addEventListener("click", () => changeAdj(b.dataset.adj, Number(b.dataset.d)));
+      });
+      document.getElementById("adjResetChar").addEventListener("click", () => {
+        const text = currentText();
+        const arr = ensureAdj(text);
+        arr[selChar] = [0, 0, 1];
+        dropIfPlain(text);
+        afterAdjChange();
+      });
+      document.getElementById("adjResetAll").addEventListener("click", () => {
+        delete charAdjStore[currentText()];
+        syncGlobalSliders();
+        afterAdjChange();
+      });
+      ["genScaleRange", "genOffsetXRange"].forEach(id => document.getElementById(id).addEventListener("input", saveGlobalsFromSliders));
+      document.getElementById("adjExport").addEventListener("click", () => {
+        if (!Object.keys(charAdjStore).length) { adjNote("まだ保存された調整がありません"); return; }
+        const data = { app: "kakizome-otehon2", version: 2, adjustments: charAdjStore };
+        const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "kakizome-chosei.json";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        adjNote(`✓ ${Object.keys(charAdjStore).length}課題ぶんを書き出しました`);
+      });
+      const file = document.getElementById("adjFile");
+      document.getElementById("adjImport").addEventListener("click", () => file.click());
+      file.addEventListener("change", () => {
+        const f = file.files[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          try {
+            const obj = JSON.parse(rd.result);
+            if (!obj || obj.app !== "kakizome-otehon2" || !obj.adjustments) throw new Error("形式がちがいます");
+            const add = sanitizeAdjStore(obj.adjustments);
+            Object.assign(charAdjStore, add);
+            const ok = saveAdjStore();
+            adjNote(`✓ ${Object.keys(add).length}課題ぶんを読み込みました` + (ok ? "" : "（保存はできませんでした）"));
+            syncGlobalSliders(); renderWordButtons(); buildAdjustPanel(true); renderPreview();
+          } catch (err) {
+            adjNote("⚠ 読み込めませんでした（書き出したファイルを選んでください）");
+          }
+          file.value = "";
+        };
+        rd.readAsText(f);
+      });
+    }
+
+    // =========================================================================
+    // 子ども向け HTML の出力（先生側）と、子どもモード
+    // 配る課題の一覧は、このブラウザに保存する。出力する HTML には、
+    // 使う字の画像と調整ずみの設定を埋めこむので、1ファイルだけで動く。
+    // =========================================================================
+    const DIST_KEY = "kakizome2.distSel.v1";
+    const OTHER_TAB = "その他";
+    let distSel = new Set();   // チェックした課題の文字
+    let distTab = "五年";
+
+    function loadDistSel() {
+      try {
+        const a = JSON.parse(localStorage.getItem(DIST_KEY) || "[]");
+        distSel = new Set(Array.isArray(a) ? a.filter(t => typeof t === "string") : []);
+      } catch (e) { distSel = new Set(); }
+    }
+    function saveDistSel() { try { localStorage.setItem(DIST_KEY, JSON.stringify([...distSel])); } catch (e) {} }
+    function distNote(msg) {
+      const el = document.getElementById("distNote");
+      el.textContent = msg;
+      clearTimeout(distNote.timer);
+      if (msg) distNote.timer = setTimeout(() => { el.textContent = ""; }, 6000);
+    }
+    const GRADES = ["一年", "二年", "三年", "四年", "五年", "六年"];
+    // 学年の課題に入っていない課題（自由入力・調整ずみ・選択ずみ）
+    function otherTasks() {
+      const inPreset = new Set(GRADES.flatMap(g => (PRESET_WORDS[g] || []).map(i => i.word)));
+      const extra = new Set([...Object.keys(charAdjStore), ...distSel, currentText()]);
+      return [...extra].filter(t => !inPreset.has(t) && glyphsAvailable(t));
+    }
+    function tabWords(tab) {
+      return tab === OTHER_TAB ? otherTasks() : (PRESET_WORDS[tab] || []).map(i => i.word);
+    }
+    function renderDistModal() {
+      const tabs = document.getElementById("distTabs");
+      tabs.innerHTML = "";
+      [...GRADES, OTHER_TAB].forEach(tab => {
+        const n = tabWords(tab).filter(t => distSel.has(t)).length;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "cat-tab" + (tab === distTab ? " active" : "");
+        b.textContent = (tab === OTHER_TAB ? "その他（自由入力など）" : tab) + (n ? `（${n}）` : "");
+        b.onclick = () => { distTab = tab; renderDistModal(); };
+        tabs.appendChild(b);
+      });
+      const grid = document.getElementById("distChoices");
+      grid.innerHTML = "";
+      const words = tabWords(distTab);
+      if (!words.length) grid.innerHTML = '<span style="color:#6b7280;font-size:0.9rem;">ここに出せる課題はありません</span>';
+      words.forEach(w => {
+        const ok = glyphsAvailable(w);
+        const lab = document.createElement("label");
+        lab.className = "dist-opt" + (ok ? "" : " off");
+        const cb = document.createElement("input");
+        cb.type = "checkbox"; cb.checked = distSel.has(w); cb.disabled = !ok;
+        cb.onchange = () => { cb.checked ? distSel.add(w) : distSel.delete(w); saveDistSel(); renderDistModal(); };
+        const sp = document.createElement("span");
+        sp.textContent = w;
+        lab.append(cb, sp);
+        if (charAdjStore[w]) { const m = document.createElement("span"); m.className = "adj-mark"; m.textContent = "✎調整ずみ"; lab.appendChild(m); }
+        grid.appendChild(lab);
+      });
+      document.getElementById("distCount").textContent = `${distSel.size}課題 えらんでいます`;
+      document.getElementById("distGo").disabled = distSel.size === 0;
+    }
+    function selectedTasks() {
+      const order = [...GRADES.flatMap(g => tabWords(g)), ...otherTasks()];
+      const seen = new Set();
+      return order.filter(t => distSel.has(t) && glyphsAvailable(t) && !seen.has(t) && seen.add(t));
+    }
+    // 字の調整・全体の大きさ・左右の位置は課題ごとの保存値。お手本の種類とガイド線は、いまの画面の設定をぜんぶの課題に使う
+    function snapshotTask(text) {
+      const c = getCurrentConfig();
+      return {
+        text,
+        adj: (getAdj(text) || []).map(t => t.slice()),
+        genScale: getGlobals(text).s, genOffsetXMm: getGlobals(text).x, styleMode: c.styleMode,
+        showCenterLine: c.showCenterLine, showFoldMarks: c.showFoldMarks
+      };
+    }
+    function bindDistribute() {
+      loadDistSel();
+      const modal = document.getElementById("distModal");
+      const close = () => { modal.hidden = true; };
+      document.getElementById("distOpen").addEventListener("click", () => {
+        if (!distSel.size) distSel.add(currentText());
+        const cur = GRADES.find(g => (PRESET_WORDS[g] || []).some(i => i.word === currentText()));
+        distTab = cur || (otherTasks().includes(currentText()) ? OTHER_TAB : currentCategory);
+        renderDistModal();
+        modal.hidden = false;
+      });
+      document.getElementById("distCancel").addEventListener("click", close);
+      modal.addEventListener("click", e => { if (e.target === modal) close(); });
+      document.getElementById("distAllTab").addEventListener("click", () => { tabWords(distTab).filter(glyphsAvailable).forEach(t => distSel.add(t)); saveDistSel(); renderDistModal(); });
+      document.getElementById("distNoneTab").addEventListener("click", () => { tabWords(distTab).forEach(t => distSel.delete(t)); saveDistSel(); renderDistModal(); });
+      document.getElementById("distNoneAll").addEventListener("click", () => { distSel.clear(); saveDistSel(); renderDistModal(); });
+      document.getElementById("distGo").addEventListener("click", async () => {
+        const items = selectedTasks().map(snapshotTask);
+        if (!items.length) return;
+        close();
+        distNote("作っています…");
+        try {
+          const html = await buildKidHtml(items);
+          const blob = new Blob([html], { type: "text/html" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "kakizome-kodomo.html";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+          distNote(`✓ ${items.length}課題ぶんの HTML を出力しました（${Math.round(html.length / 1024)}KB）`);
+        } catch (err) {
+          distNote("⚠ 出力できませんでした：" + (err && err.message ? err.message : err));
+        }
+      });
+    }
+
+    function blobToDataUrl(blob) {
+      return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
+    }
+    async function buildKidHtml(distItems) {
+      // 使う字の画像を、1つずつ埋めこめる形（data:）にする
+      const chars = Array.from(new Set(distItems.flatMap(it => Array.from(it.text))));
+      const glyphs = {};
+      for (const c of chars) {
+        const g = window.GLYPHS[c];
+        const res = await fetch(g.src);
+        if (!res.ok) throw new Error("画像を読めませんでした：" + c);
+        glyphs[c] = { src: await blobToDataUrl(await res.blob()), w: g.w, h: g.h };
+      }
+      // このページ自身の中身をもとにして、子どもモードのファイルにする
+      const res = await fetch(location.pathname, { cache: "no-store" });
+      if (!res.ok) throw new Error("本体を読めませんでした");
+      let src = await res.text();
+      const grade = document.getElementById("gradeInput").value.trim();
+      const data = { grade, items: distItems };
+      const json = s => JSON.stringify(s).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+      const inline = "<script>window.GEN_IMAGES = {};\nwindow.GLYPHS = " + json(glyphs) + ";\nwindow.KID_DATA = " + json(data) + ";<" + "/script>";
+      const reManifest = /<script src="img\/manifest\.js[^"]*"><\/script>/;
+      const reGlyphs = /<script src="glyphs\/glyphs\.js[^"]*"><\/script>/;
+      if (!reManifest.test(src) || !reGlyphs.test(src) || !src.includes("<body>")) throw new Error("本体の形が想定とちがいます");
+      src = src.replace(reManifest, () => "").replace(reGlyphs, () => inline);
+      src = src.replace("<body>", () => '<body class="kid">');
+      src = src.replace(/<title>[^<]*<\/title>/, () => "<title>書き初めお手本（配布用）</title>");
+      return src;
+    }
+
+    function initKidMode() {
+      const items = window.KID_DATA.items;
+      document.getElementById("mainTextInput").value = items[0].text;
+      document.getElementById("gradeInput").value = window.KID_DATA.grade || "";
+      document.getElementById("nameInput").value = "";
+      document.getElementById("nameInput").placeholder = "例：山田 花子";
+      document.querySelectorAll(".grade-btn").forEach(b => b.classList.toggle("active", b.dataset.grade === window.KID_DATA.grade));
     }
 
     // =========================================================================
