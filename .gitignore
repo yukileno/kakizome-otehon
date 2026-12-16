@@ -4,3 +4,4 @@ gen_raw/
 gen_test/
 __pycache__/
 *.bak
+promo/
