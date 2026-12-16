@@ -378,6 +378,9 @@
     .char-pick button.active { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
     .char-pick button.edited::after { content: "✎"; position: absolute; right: 3px; top: 0; font-size: 0.7rem; color: #b45309; }
     .char-pick button.active.edited::after { color: #fde047; }
+    .spinner { display: inline-block; width: 1em; height: 1em; margin-right: 8px; vertical-align: -0.15em; border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #distGo:disabled { opacity: 0.85; cursor: progress; }
     .mini-reset { margin-left: auto; font: inherit; font-size: 0.8rem; font-weight: normal; padding: 3px 10px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; color: #374151; cursor: pointer; }
     .adj-title { display: flex; align-items: center; margin-top: 10px; font-weight: bold; font-size: 0.95rem; color: #92400e; }
     .print-tip { margin-top: 10px; font-size: 0.82rem; color: #6b7280; }
@@ -2071,8 +2074,12 @@
       document.getElementById("distGo").addEventListener("click", async () => {
         const items = selectedTasks().map(snapshotTask);
         if (!items.length) return;
-        close();
-        distNote("作っています…");
+        const go = document.getElementById("distGo");
+        const goHtml = go.innerHTML;
+        go.disabled = true;
+        go.innerHTML = '<span class="spinner"></span>作っています…';
+        // 画面を描きかえてから重い処理に入る（くるくるを先に見せる）
+        await new Promise(r => setTimeout(r, 50));
         try {
           const html = await buildKidHtml(items);
           const blob = new Blob([html], { type: "text/html" });
@@ -2084,6 +2091,10 @@
           distNote(`✓ ${items.length}課題ぶんの HTML を出力しました（${Math.round(html.length / 1024)}KB）`);
         } catch (err) {
           distNote("⚠ 出力できませんでした：" + (err && err.message ? err.message : err));
+        } finally {
+          go.disabled = false;
+          go.innerHTML = goHtml;
+          close();
         }
       });
     }
