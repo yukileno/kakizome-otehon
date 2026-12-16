@@ -378,7 +378,8 @@
     .char-pick button.active { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
     .char-pick button.edited::after { content: "✎"; position: absolute; right: 3px; top: 0; font-size: 0.7rem; color: #b45309; }
     .char-pick button.active.edited::after { color: #fde047; }
-    .adj-title { margin-top: 10px; font-weight: bold; font-size: 0.95rem; color: #92400e; }
+    .mini-reset { margin-left: auto; font: inherit; font-size: 0.8rem; font-weight: normal; padding: 3px 10px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; color: #374151; cursor: pointer; }
+    .adj-title { display: flex; align-items: center; margin-top: 10px; font-weight: bold; font-size: 0.95rem; color: #92400e; }
     .print-tip { margin-top: 10px; font-size: 0.82rem; color: #6b7280; }
     .adj-pad { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; margin-top: 10px; }
     .adj-pair { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #fcd34d; border-radius: 8px; padding: 6px 8px; }
@@ -636,6 +637,7 @@
         <div class="step-header">
           <span class="step-num">1</span>
           <h2 class="step-title">学年と名前</h2>
+        <button type="button" class="mini-reset" id="gradeReset">↺ もどす</button>
         </div>
 
                 <div class="grade-grid" id="gradeGrid">
@@ -709,7 +711,7 @@
         <!-- 字ごとの位置・大きさの調整（課題ごとにこのブラウザへ自動保存） -->
         <details class="char-adjust teacher-only" id="charAdjust" open>
           <summary>✎ 調整</summary>
-          <div class="adj-title">全体</div>
+          <div class="adj-title"><span>全体</span><button type="button" class="mini-reset" id="genReset">↺ もどす</button></div>
           <div class="options-grid" style="margin-top:6px">
             <div class="option-box">
               <label for="genScaleRange">全体の大きさ：<span id="genScaleVal">100%</span></label>
@@ -720,7 +722,7 @@
               <input type="range" id="genOffsetXRange" min="-20" max="20" step="1" value="0">
             </div>
           </div>
-          <div class="adj-title" style="margin-top:14px">字ごと</div>
+          <div class="adj-title" style="margin-top:14px"><span>字ごと</span><button type="button" class="mini-reset" id="adjResetChar">↺ この字をもどす</button></div>
           <div class="char-pick" id="charPick"></div>
           <div class="adj-pad">
             <div class="adj-pair"><span>左右</span>
@@ -735,8 +737,6 @@
           </div>
           <div class="adj-info" id="adjInfo"></div>
           <div class="adj-tools">
-            <button type="button" id="adjResetChar">この字をもどす</button>
-            <button type="button" id="adjResetAll">ぜんぶもどす</button>
             <button type="button" id="adjExport">⬇ 調整を書き出す</button>
             <button type="button" id="adjImport">⬆ 調整を読み込む</button>
             <input type="file" id="adjFile" accept=".json,application/json" hidden>
@@ -810,7 +810,6 @@
           <span>八つ切りお手本プレビュー</span>
         </div>
         <span class="preview-dimensions">横 17.5cm × 縦 68.0cm</span>
-        <button type="button" id="resetBtn" style="font:inherit; font-size:0.85rem; padding:4px 10px; border-radius:8px; border:1px solid #d1d5db; background:#fff; cursor:pointer;">↺ 調整を初期値にもどす</button>
       </div>
 
       <div class="canvas-wrapper">
@@ -1257,18 +1256,20 @@
     function resetAdjustments() {
       const defaults = {
         gradeOffsetYRange: "0", gradeOffsetXRange: "0",
-        nameOffsetYRange: "0", nameStepRange: "1", nameScaleRange: "1.35",
-        genScaleRange: "1", genOffsetXRange: "0", styleSelect: "solid"
+        nameOffsetYRange: "0", nameStepRange: "1", nameScaleRange: "1.35"
       };
       Object.entries(defaults).forEach(([id, v]) => { document.getElementById(id).value = v; });
-      saveGlobalsFromSliders();
-      document.getElementById("showCenterLine").checked = true;
-      document.getElementById("showFoldMarks").checked = true;
       renderPreview();
     }
 
     function bindEvents() {
-      document.getElementById("resetBtn").addEventListener("click", resetAdjustments);
+      document.getElementById("gradeReset").addEventListener("click", resetAdjustments);
+      document.getElementById("genReset").addEventListener("click", () => {
+        document.getElementById("genScaleRange").value = "1";
+        document.getElementById("genOffsetXRange").value = "0";
+        saveGlobalsFromSliders();
+        renderPreview();
+      });
 
       // 学年ボタン
       document.querySelectorAll(".grade-btn").forEach(btn => {
@@ -1933,11 +1934,6 @@
         const arr = ensureAdj(text);
         arr[selChar] = [0, 0, 1];
         dropIfPlain(text);
-        afterAdjChange();
-      });
-      document.getElementById("adjResetAll").addEventListener("click", () => {
-        delete charAdjStore[currentText()];
-        syncGlobalSliders();
         afterAdjChange();
       });
       ["genScaleRange", "genOffsetXRange"].forEach(id => document.getElementById(id).addEventListener("input", saveGlobalsFromSliders));
