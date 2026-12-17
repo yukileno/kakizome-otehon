@@ -814,7 +814,7 @@
           <div id="rosterBody" hidden>
             <div class="batch-list">
               <table>
-                <thead><tr><th>学年・組</th><th>名前</th><th>課題</th></tr></thead>
+                <thead><tr><th>学年</th><th>名前</th><th>課題</th></tr></thead>
                 <tbody id="rosterRows"></tbody>
               </table>
             </div>
@@ -2277,7 +2277,7 @@
       const cols = rows[head].map(norm);
       const find = re => cols.findIndex(c => re.test(c));
       const iName = find(/^(名前|氏名|児童名|児童氏名)$/);
-      const iGrade = find(/^(学年|年|学年・組)$/), iClass = find(/^(組|クラス|学級)$/), iWord = find(/^(課題|字|書く字|書く文字)$/);
+      const iGrade = find(/^(学年|年)$/), iWord = find(/^(課題|字|書く字|書く文字)$/);
       const kanji = v => {
         const n = Number(String(v).normalize("NFKC"));
         return Number.isInteger(n) && n >= 1 && n <= 20 ? (n > 10 ? "十" : "") + ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"][n > 10 ? n - 10 : n] : null;
@@ -2288,10 +2288,7 @@
         let grade = iGrade >= 0 ? (r[iGrade] || "").trim() : "";
         if (kanji(grade)) grade = kanji(grade) + "年";
         else if (/^[一二三四五六]$/.test(grade)) grade += "年";
-        let cls = iClass >= 0 ? (r[iClass] || "").trim() : "";
-        if (kanji(cls)) cls = kanji(cls) + "組";
-        else if (/^[一二三四五六七八九十]$/.test(cls)) cls += "組";
-        return { name, grade: grade + cls, word: iWord >= 0 ? (r[iWord] || "").trim() : "" };
+        return { name, grade, word: iWord >= 0 ? (r[iWord] || "").trim() : "" };
       }).filter(Boolean);
     }
 
