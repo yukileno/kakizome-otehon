@@ -381,6 +381,19 @@
     .spinner { display: inline-block; width: 1em; height: 1em; margin-right: 8px; vertical-align: -0.15em; border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
     #distGo:disabled { opacity: 0.85; cursor: progress; }
+    .batch { margin-top: 14px; border-top: 2px solid #f3efe6; padding-top: 12px; }
+    .batch-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .batch-title { font-weight: bold; margin-right: auto; }
+    .batch-head button, .batch-head a { font: inherit; font-size: 0.85rem; padding: 6px 12px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; color: #374151; cursor: pointer; text-decoration: none; }
+    .batch-note { margin-top: 8px; font-size: 0.85rem; color: #374151; }
+    .batch-list { max-height: 220px; overflow: auto; margin: 8px 0 10px; border: 1px solid #e5e7eb; border-radius: 8px; }
+    .batch-list table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .batch-list th, .batch-list td { padding: 4px 8px; text-align: left; border-bottom: 1px solid #f3f4f6; }
+    .batch-list th { position: sticky; top: 0; background: #f9fafb; }
+    .batch-list tr.ng td { color: #b45309; background: #fffbeb; }
+    .batch button:disabled { opacity: 0.7; cursor: default; }
+    .batch .btn-print-main .spinner { display: inline-block; }
+    .batch .btn-print-sub .spinner { border-color: rgba(0,0,0,0.2); border-top-color: #111; }
     .mini-reset { margin-left: auto; font: inherit; font-size: 0.8rem; font-weight: normal; padding: 3px 10px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; color: #374151; cursor: pointer; }
     .adj-title { display: flex; align-items: center; margin-top: 10px; font-weight: bold; font-size: 0.95rem; color: #92400e; }
     .print-tip { margin-top: 10px; font-size: 0.82rem; color: #6b7280; }
@@ -789,6 +802,28 @@
         </div>
 
         <div class="print-tip">印刷の倍率は「100%」（拡大縮小なし）</div>
+
+        <div class="batch teacher-only">
+          <div class="batch-head">
+            <span class="batch-title">一括印刷</span>
+            <button type="button" id="rosterLoad">📂 名簿を読み込む</button>
+            <a id="rosterTemplate" href="template/meibo.xlsx" download="名簿テンプレート.xlsx">⬇ テンプレート</a>
+            <input type="file" id="rosterFile" accept=".xlsx,.csv" hidden>
+          </div>
+          <div id="rosterNote" class="batch-note"></div>
+          <div id="rosterBody" hidden>
+            <div class="batch-list">
+              <table>
+                <thead><tr><th>学年・組</th><th>名前</th><th>課題</th></tr></thead>
+                <tbody id="rosterRows"></tbody>
+              </table>
+            </div>
+            <div class="print-actions">
+              <button type="button" class="btn-print-main" id="batchReal"></button>
+              <button type="button" class="btn-print-sub" id="batchFit"></button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- ステップ4（先生用）：子どもに配る HTML を作る -->
@@ -1205,6 +1240,7 @@
         setupUpdateCheck();
         bindAdjustPanel();
         bindDistribute();
+        bindBatch();
         renderCategoryTabs();
       }
       renderWordButtons();
@@ -2141,6 +2177,219 @@
     // =========================================================================
     // 5. 印刷処理（A4×3枚 実寸大分割印刷 ＆ A4×1枚 全体縮小印刷）
     // =========================================================================
+    // =========================================================================
+    // 名簿を読み込んで一括印刷（先生用）。名簿はこの画面の中だけで使い、保存も送信もしない。
+    // =========================================================================
+    let roster = [];
+
+    // .xlsx（zip）の中身を取り出す
+    async function unzipEntries(buf) {
+      const dv = new DataView(buf), u8 = new Uint8Array(buf);
+      let eocd = -1;
+      for (let i = u8.length - 22; i >= 0 && i >= u8.length - 22 - 65536; i--) {
+        if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      }
+      if (eocd < 0) throw new Error("Excel ファイルではありません");
+      const count = dv.getUint16(eocd + 10, true);
+      let p = dv.getUint32(eocd + 16, true);
+      const files = {};
+      for (let n = 0; n < count; n++) {
+        const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true);
+        const nameLen = dv.getUint16(p + 28, true), extraLen = dv.getUint16(p + 30, true), commentLen = dv.getUint16(p + 32, true);
+        const local = dv.getUint32(p + 42, true);
+        const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nameLen));
+        const start = local + 30 + dv.getUint16(local + 26, true) + dv.getUint16(local + 28, true);
+        files[name] = { method, data: u8.subarray(start, start + size) };
+        p += 46 + nameLen + extraLen + commentLen;
+      }
+      return async name => {
+        const f = files[name];
+        if (!f) return null;
+        if (f.method === 0) return new TextDecoder().decode(f.data);
+        const stream = new Blob([f.data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        return new Response(stream).text();
+      };
+    }
+
+    async function readXlsx(buf) {
+      const read = await unzipEntries(buf);
+      const xml = t => new DOMParser().parseFromString(t, "application/xml");
+      const all = (node, tag) => Array.from(node.getElementsByTagNameNS("*", tag));
+      // ふりがな（rPh）は文字列に含めない
+      const textOf = node => all(node, "t").filter(t => t.parentNode.localName !== "rPh").map(t => t.textContent).join("");
+      const sharedXml = await read("xl/sharedStrings.xml");
+      const shared = sharedXml ? all(xml(sharedXml), "si").map(textOf) : [];
+      // 1枚目のシートをさがす
+      let path = "xl/worksheets/sheet1.xml";
+      const wb = await read("xl/workbook.xml"), rels = await read("xl/_rels/workbook.xml.rels");
+      if (wb && rels) {
+        const first = all(xml(wb), "sheet")[0];
+        const rid = first && (first.getAttribute("r:id") || first.getAttribute("id"));
+        const rel = all(xml(rels), "Relationship").find(r => r.getAttribute("Id") === rid);
+        if (rel) {
+          const t = rel.getAttribute("Target");
+          path = t.startsWith("/") ? t.slice(1) : "xl/" + t;
+        }
+      }
+      const sheet = await read(path);
+      if (!sheet) throw new Error("シートが読めません");
+      return all(xml(sheet), "row").map(row => {
+        const out = [];
+        all(row, "c").forEach((c, i) => {
+          const ref = (c.getAttribute("r") || "").replace(/\d+/g, "");
+          const col = ref ? Array.from(ref).reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1 : i;
+          const type = c.getAttribute("t");
+          const v = all(c, "v")[0];
+          let val = "";
+          if (type === "inlineStr") val = textOf(c);
+          else if (v) val = type === "s" ? (shared[Number(v.textContent)] || "") : v.textContent;
+          out[col] = val;
+        });
+        return Array.from(out, x => String(x || "").trim());
+      });
+    }
+
+    function readCsv(buf) {
+      let text;
+      try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); }
+      catch (e) { text = new TextDecoder("shift_jis").decode(buf); }
+      const rows = [];
+      let row = [], cell = "", quoted = false;
+      text = text.replace(/^\uFEFF/, "");
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (quoted) {
+          if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false; }
+          else cell += c;
+        } else if (c === '"') quoted = true;
+        else if (c === ",") { row.push(cell.trim()); cell = ""; }
+        else if (c === "\n") { row.push(cell.trim()); rows.push(row); row = []; cell = ""; }
+        else if (c !== "\r") cell += c;
+      }
+      if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
+      return rows;
+    }
+
+    function rosterFromRows(rows) {
+      const norm = v => String(v || "").replace(/[\s　]/g, "");
+      const head = rows.findIndex(r => r.some(c => /^(名前|氏名|児童名|児童氏名)$/.test(norm(c))));
+      if (head < 0) throw new Error("「名前」の列が見つかりません");
+      const cols = rows[head].map(norm);
+      const find = re => cols.findIndex(c => re.test(c));
+      const iName = find(/^(名前|氏名|児童名|児童氏名)$/);
+      const iGrade = find(/^(学年|年|学年・組)$/), iClass = find(/^(組|クラス|学級)$/), iWord = find(/^(課題|字|書く字|書く文字)$/);
+      const kanji = v => {
+        const n = Number(String(v).normalize("NFKC"));
+        return Number.isInteger(n) && n >= 1 && n <= 20 ? (n > 10 ? "十" : "") + ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"][n > 10 ? n - 10 : n] : null;
+      };
+      return rows.slice(head + 1).map(r => {
+        const name = (r[iName] || "").trim();
+        if (!name) return null;
+        let grade = iGrade >= 0 ? (r[iGrade] || "").trim() : "";
+        if (kanji(grade)) grade = kanji(grade) + "年";
+        else if (/^[一二三四五六]$/.test(grade)) grade += "年";
+        let cls = iClass >= 0 ? (r[iClass] || "").trim() : "";
+        if (kanji(cls)) cls = kanji(cls) + "組";
+        else if (/^[一二三四五六七八九十]$/.test(cls)) cls += "組";
+        return { name, grade: grade + cls, word: iWord >= 0 ? (r[iWord] || "").trim() : "" };
+      }).filter(Boolean);
+    }
+
+    const rosterWord = r => r.word || currentText();
+    const rosterOk = () => roster.filter(r => glyphsAvailable(rosterWord(r)));
+
+    function renderRoster() {
+      const body = document.getElementById("rosterBody");
+      body.hidden = !roster.length;
+      if (!roster.length) return;
+      const defaultGrade = document.getElementById("gradeInput").value.trim();
+      document.getElementById("rosterRows").innerHTML = roster.map(r => {
+        const w = rosterWord(r), ok = glyphsAvailable(w);
+        return `<tr class="${ok ? "" : "ng"}"><td>${escapeHtml(r.grade || defaultGrade)}</td><td>${escapeHtml(r.name)}</td><td>${ok ? "" : "⚠ "}${escapeHtml(w)}</td></tr>`;
+      }).join("");
+      const n = rosterOk().length, ng = roster.length - n;
+      document.getElementById("rosterNote").textContent = `${roster.length}人` + (ng ? `（⚠ の${ng}人は、字がないため印刷しません）` : "");
+      const real = document.getElementById("batchReal"), fit = document.getElementById("batchFit");
+      real.innerHTML = `<span>🖨️ 全員 実寸大（${n * 3}枚）</span>`;
+      fit.innerHTML = `<span>📄 全員 A4 1枚（${n}枚）</span>`;
+      real.disabled = fit.disabled = !n;
+    }
+
+    // 字の画像が読みこめるまで待つ
+    async function waitForText(text) {
+      for (let i = 0; i < 300; i++) {
+        if (getGenImage(text)) return;
+        await new Promise(r => setTimeout(r, 50));
+      }
+      throw new Error(`「${text}」の字が読みこめません`);
+    }
+
+    let batchUrls = [];
+    async function printBatch(mode, button) {
+      const list = rosterOk();
+      if (!list.length) return;
+      const buttons = [document.getElementById("batchReal"), document.getElementById("batchFit")];
+      const label = button.innerHTML;
+      buttons.forEach(b => b.disabled = true);
+      const mount = document.getElementById("printMount");
+      mount.innerHTML = "";
+      batchUrls.forEach(u => URL.revokeObjectURL(u));
+      batchUrls = [];
+      try {
+        const base = getCurrentConfig();
+        for (let i = 0; i < list.length; i++) {
+          button.innerHTML = `<span><span class="spinner"></span>作っています… ${i + 1} / ${list.length}</span>`;
+          const word = rosterWord(list[i]);
+          await waitForText(word);
+          const g = getGlobals(word);
+          buildPrintPages([{ ...base, mainText: word, charAdj: getAdj(word), selChar: -1, genScale: g.s, genOffsetXMm: g.x,
+            gradeText: list[i].grade || base.gradeText, nameText: list[i].name }], mode, true);
+          // 人数が多くてもメモリが足りなくならないように、描いた紙は画像に置きかえる
+          for (const cv of Array.from(mount.querySelectorAll("canvas"))) {
+            const blob = await new Promise(r => cv.toBlob(r, "image/png"));
+            const img = new Image();
+            img.src = URL.createObjectURL(blob);
+            batchUrls.push(img.src);
+            img.style.cssText = cv.style.cssText;
+            await img.decode();
+            cv.replaceWith(img);
+            cv.width = cv.height = 0;
+          }
+        }
+        window.print();
+      } catch (err) {
+        document.getElementById("rosterNote").textContent = "⚠ 作れませんでした：" + (err && err.message ? err.message : err);
+      } finally {
+        button.innerHTML = label;
+        buttons.forEach(b => b.disabled = false);
+      }
+    }
+
+    function bindBatch() {
+      const file = document.getElementById("rosterFile"), note = document.getElementById("rosterNote");
+      document.getElementById("rosterLoad").addEventListener("click", () => file.click());
+      file.addEventListener("change", async () => {
+        const f = file.files[0];
+        if (!f) return;
+        try {
+          const buf = await f.arrayBuffer();
+          roster = rosterFromRows(/\.csv$/i.test(f.name) ? readCsv(buf) : await readXlsx(buf));
+          if (!roster.length) throw new Error("名前が入っていません");
+          renderRoster();
+        } catch (err) {
+          roster = [];
+          renderRoster();
+          note.textContent = "⚠ 読み込めませんでした：" + (err && err.message ? err.message : err);
+        }
+        file.value = "";
+      });
+      document.getElementById("batchReal").addEventListener("click", e => printBatch("real3", e.currentTarget));
+      document.getElementById("batchFit").addEventListener("click", e => printBatch("fit1", e.currentTarget));
+      // 課題や学年を変えたら一覧も合わせる
+      ["wordGrid", "gradeGrid"].forEach(id => document.getElementById(id).addEventListener("click", () => renderRoster()));
+      ["gradeInput", "freeTextInput"].forEach(id => document.getElementById(id).addEventListener("input", () => renderRoster()));
+    }
+
     function printSingle(mode) {
       const cfg = getCurrentConfig();
       buildPrintPages([cfg], mode);
@@ -2154,9 +2403,9 @@
      * @param {Array<Object>} configs 児童ごとの設定配列
      * @param {'real3'|'fit1'} mode 'real3' = A4×3枚実寸(175x680mm), 'fit1' = A4×1枚縮小
      */
-    function buildPrintPages(configs, mode) {
+    function buildPrintPages(configs, mode, append) {
       const mount = document.getElementById("printMount");
-      mount.innerHTML = "";
+      if (!append) mount.innerHTML = "";
 
       configs.forEach(cfg => {
         // 印刷用のマスターキャンバス（画面専用の分割赤線なし）を作成
