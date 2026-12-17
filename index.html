@@ -2202,13 +2202,69 @@
         files[name] = { method, data: u8.subarray(start, start + size) };
         p += 46 + nameLen + extraLen + commentLen;
       }
-      return async name => {
+      const read = async name => {
         const f = files[name];
         if (!f) return null;
         if (f.method === 0) return new TextDecoder().decode(f.data);
         const stream = new Blob([f.data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
         return new Response(stream).text();
       };
+      read.names = Object.keys(files);
+      return read;
+    }
+
+    // 無圧縮の zip（xlsx）を作る
+    function zipStore(entries) {
+      const enc = new TextEncoder();
+      const table = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+      const crc32 = u8 => { let c = 0xffffffff; for (const b of u8) c = table[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+      const parts = [], central = [];
+      let offset = 0;
+      const header = (size, fields) => {
+        const dv = new DataView(new ArrayBuffer(size));
+        fields.forEach(([at, v, long]) => long ? dv.setUint32(at, v, true) : dv.setUint16(at, v, true));
+        return new Uint8Array(dv.buffer);
+      };
+      for (const [name, text] of entries) {
+        const n = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+        const common = at => [[at, 20], [at + 2, 0x0800], [at + 6, 0x21], [at + 8, 0], [at + 10, crc, true], [at + 14, data.length, true], [at + 18, data.length, true], [at + 22, n.length]];
+        parts.push(header(30, [[0, 0x04034b50, true], ...common(4)]), n, data);
+        central.push(header(46, [[0, 0x02014b50, true], [4, 20], ...common(6), [42, offset, true]]), n);
+        offset += 30 + n.length + data.length;
+      }
+      const size = central.reduce((a, b) => a + b.length, 0);
+      const end = header(22, [[0, 0x06054b50, true], [8, entries.length], [10, entries.length], [12, size, true], [16, offset, true]]);
+      return new Blob([...parts, ...central, end], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    }
+
+    // テンプレートの課題プルダウンを、いまの一覧（自由入力で足した課題もふくむ）にしてから渡す
+    async function buildTemplate(url) {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error("テンプレートを取得できません");
+      const read = await unzipEntries(await res.arrayBuffer());
+      const xmlEsc = v => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const lists = GRADES.map(g => [g, (PRESET_WORDS[g] || []).map(i => i.word)]);
+      const max = Math.max(...lists.map(([, w]) => w.length));
+      const cell = (col, row, v) => `<c r="${"ABCDEF"[col]}${row}" t="inlineStr"><is><t>${xmlEsc(v)}</t></is></c>`;
+      let rows = "";
+      for (let r = 1; r <= max + 1; r++) {
+        rows += `<row r="${r}">` + lists.map(([g, w], col) => r === 1 ? cell(col, r, g) : (w[r - 2] ? cell(col, r, w[r - 2]) : "")).join("") + "</row>";
+      }
+      const entries = [];
+      for (const name of read.names) {
+        let text = await read(name);
+        if (name === "xl/worksheets/sheet3.xml") {
+          text = text.replace(/<dimension [^>]*\/>/, "").replace(/<sheetData>[\s\S]*<\/sheetData>|<sheetData\/>/, () => `<sheetData>${rows}</sheetData>`);
+        }
+        if (name === "xl/workbook.xml") {
+          lists.forEach(([g, w], col) => {
+            const c = "ABCDEF"[col];
+            text = text.replace(new RegExp(`(<definedName[^>]*name="${g}"[^>]*>)[^<]*(</definedName>)`), (m, a, b) => `${a}'課題一覧'!$${c}$2:$${c}$${Math.max(2, w.length + 1)}${b}`);
+          });
+        }
+        entries.push([name, text]);
+      }
+      return zipStore(entries);
     }
 
     async function readXlsx(buf) {
@@ -2380,6 +2436,16 @@
           note.textContent = "⚠ 読み込めませんでした：" + (err && err.message ? err.message : err);
         }
         file.value = "";
+      });
+      const link = document.getElementById("rosterTemplate");
+      link.addEventListener("click", async e => {
+        e.preventDefault();
+        const a = document.createElement("a");
+        a.download = link.getAttribute("download");
+        try { a.href = URL.createObjectURL(await buildTemplate(link.href)); }
+        catch (err) { a.href = link.href; }
+        document.body.appendChild(a); a.click(); a.remove();
+        if (a.href.startsWith("blob:")) setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       });
       document.getElementById("batchReal").addEventListener("click", e => printBatch("real3", e.currentTarget));
       document.getElementById("batchFit").addEventListener("click", e => printBatch("fit1", e.currentTarget));
