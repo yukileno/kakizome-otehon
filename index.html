@@ -2286,6 +2286,7 @@
         const name = (r[iName] || "").trim();
         if (!name) return null;
         let grade = iGrade >= 0 ? (r[iGrade] || "").trim() : "";
+        grade = grade.replace(/(?:学?年)(生)?$/, "");  // 「5年」「5年生」も「5」と同じに扱う
         if (kanji(grade)) grade = kanji(grade) + "年";
         else if (/^[一二三四五六]$/.test(grade)) grade += "年";
         return { name, grade, word: iWord >= 0 ? (r[iWord] || "").trim() : "" };
